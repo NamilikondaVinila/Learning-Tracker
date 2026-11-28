@@ -1,0 +1,719 @@
+<title>Learning Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+/* Layout: notebook app — section rail on the left, working area on the right, study bot as a slide-over drawer. */
+:root{
+  --bg:#f2f5f5; --surface:#ffffff; --surface-2:#e8eeee; --ink:#13201e; --muted:#566866; --line:#d5dedd;
+  --accent:#0d7a69; --accent-ink:#ffffff; --accent-soft:#d6eee9;
+  --due:#a55208; --due-soft:#fbe9d2; --danger:#b42318; --danger-soft:#fde4e1;
+  --c1:#0d7a69; --c2:#3456c9; --c3:#c2410c; --c4:#7645c8; --c5:#b8235f; --c6:#4f7a12;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:10px; --shadow:0 12px 40px rgba(10,30,28,.18);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1413; --surface:#151e1d; --surface-2:#1c2827; --ink:#e3ebe9; --muted:#93a5a2; --line:#283634;
+  --accent:#3fc5ad; --accent-ink:#04201a; --accent-soft:#12372f;
+  --due:#f2a54c; --due-soft:#3a2711; --danger:#f97066; --danger-soft:#3d1714;
+  --c1:#3fc5ad; --c2:#7f9cff; --c3:#ff8a4c; --c4:#b28cff; --c5:#ff7bab; --c6:#9bd15a;
+  --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1413; --surface:#151e1d; --surface-2:#1c2827; --ink:#e3ebe9; --muted:#93a5a2; --line:#283634;
+  --accent:#3fc5ad; --accent-ink:#04201a; --accent-soft:#12372f;
+  --due:#f2a54c; --due-soft:#3a2711; --danger:#f97066; --danger-soft:#3d1714;
+  --c1:#3fc5ad; --c2:#7f9cff; --c3:#ff8a4c; --c4:#b28cff; --c5:#ff7bab; --c6:#9bd15a;
+  --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+
+/* rail */
+.rail{border-right:1px solid var(--line);padding-block:20px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-family:var(--mono);font-size:13px;font-weight:500}
+.brand h1{font-size:19px}
+.rail-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.nav-item .dot{width:9px;height:9px;border-radius:50%;background:var(--sc,var(--muted));flex:none}
+.nav-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.badge{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:99px;background:var(--due-soft);color:var(--due);font-weight:500}
+.ghost-btn{border:1px dashed var(--line);background:none;border-radius:8px;padding:8px 10px;color:var(--muted);cursor:pointer;text-align:left;width:100%}
+.ghost-btn:hover{color:var(--ink);border-color:var(--muted)}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;gap:10px;align-items:center;padding-block:14px;padding-left:24px;padding-right:max(24px, env(safe-area-inset-right, 0px));border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top, 0px);background:var(--bg);z-index:5;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+.search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.search input{border:0;background:none;outline:none;padding:9px 0;width:100%}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.btn.danger.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.content{padding-block:28px 60px;padding-left:24px;padding-right:max(24px, env(safe-area-inset-right, 0px));max-width:1040px;width:100%;display:flex;flex-direction:column;gap:28px}
+.notice{padding:12px 14px;border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:14px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.page-head h2{font-size:32px;margin-top:4px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-size:30px;font-weight:700;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.hot b{color:var(--due)}
+
+/* section grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sec-card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.sec-card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--sc)}
+.sec-card:hover{border-color:var(--sc)}
+.sec-card h3{font-size:19px}
+.sec-meta{display:flex;gap:12px;font-family:var(--mono);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.sec-last{font-size:13.5px;color:var(--muted);min-height:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* notes list */
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.row-title{font-weight:600;font-size:15.5px;min-width:0}
+.row-sub{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--ink)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.tag{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:11.5px;padding:2px 8px;border-radius:99px;white-space:nowrap;align-self:start}
+.pill.new{background:var(--accent-soft);color:var(--accent)}
+.pill.due{background:var(--due-soft);color:var(--due)}
+.pill.later{background:var(--surface-2);color:var(--muted)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty h3{color:var(--ink);font-size:18px}
+
+/* note */
+.note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:18px}
+.note h2{font-size:30px}
+.meta-line{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.prose{max-width:70ch;min-width:0;overflow-wrap:anywhere}
+.prose>*:first-child{margin-top:0}
+.prose h1,.prose h2,.prose h3{margin:1.2em 0 .4em;font-size:1.2em}
+.prose pre{background:var(--surface-2);padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:13px}
+.prose code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.prose pre code{background:none;padding:0}
+.prose a{color:var(--accent)}
+.prose table{border-collapse:collapse;display:block;overflow-x:auto}
+.prose td,.prose th{border:1px solid var(--line);padding:5px 9px}
+.prose blockquote{margin:0;padding-left:14px;border-left:3px solid var(--line);color:var(--muted)}
+.prose.plain{white-space:pre-wrap}
+.flash{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.flash .q{font-weight:600}
+.ladder{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ladder span{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;background:var(--surface-2);color:var(--muted)}
+.ladder span.on{background:var(--accent);color:var(--accent-ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* review */
+.review-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:16px;max-width:760px}
+.review-card h3{font-size:24px}
+.grade{display:flex;gap:10px;flex-wrap:wrap}
+.grade .btn{flex:1;justify-content:center;min-width:120px;flex-direction:column;gap:0;padding:10px}
+.grade small{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400}
+.btn.primary small{color:var(--accent-ink);opacity:.8}
+.progress{height:4px;background:var(--surface-2);border-radius:4px;overflow:hidden;max-width:760px}
+.progress i{display:block;height:100%;background:var(--accent)}
+
+/* overlay + modal */
+.overlay{position:fixed;inset:0;background:rgba(8,20,18,.45);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:max(5vh, env(safe-area-inset-top, 0px)) 16px 16px;overflow:auto}
+.modal{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:680px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.modal h3{font-size:21px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:600}
+.field .hint{font-size:12px;color:var(--muted);font-weight:400}
+.field input,.field textarea,.field select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+.field textarea{min-height:200px;resize:vertical;font-family:var(--mono);font-size:13.5px;line-height:1.55}
+.field textarea.short{min-height:70px;font-family:var(--body);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+details.extra summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted)}
+details.extra[open] summary{margin-bottom:10px}
+.err{color:var(--danger);font-size:13px}
+
+/* bot drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:30;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px);padding-right:env(safe-area-inset-right, 0px)}
+.drawer-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.drawer-title{display:flex;justify-content:space-between;align-items:center}
+.drawer-title h3{font-size:19px}
+.icon-btn{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;padding:4px 8px;border-radius:6px;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.drawer select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.quick button:hover{border-color:var(--accent);color:var(--accent)}
+.msgs{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:100%;min-width:0}
+.msg.user{align-self:flex-end;background:var(--accent-soft);padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:85%;white-space:pre-wrap}
+.msg.bot{display:flex;flex-direction:column;gap:8px}
+.msg.bot .prose{font-size:14.5px}
+.msg .thinking{color:var(--muted);font-style:italic}
+.drawer-foot{border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;align-items:flex-end}
+.drawer-foot textarea{flex:1;min-width:0;resize:none;height:44px;max-height:140px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 11px}
+.bot-hint{color:var(--muted);font-size:13.5px}
+
+@media (max-width:780px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding-block:14px 10px;padding-right:max(16px, env(safe-area-inset-right, 0px));gap:10px}
+  .rail-label,.rail-foot{display:none}
+  .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .nav-item{width:auto;flex:none;white-space:nowrap;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+  .nav-item.on{box-shadow:inset 0 0 0 2px var(--accent)}
+  .nav-item .name{overflow:visible}
+  .ghost-btn{width:auto;flex:none;white-space:nowrap}
+  .topbar{position:static;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+  .content{padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 48px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .note,.review-card{padding:18px}
+  .two{grid-template-columns:1fr}
+  .page-head h2{font-size:26px}
+}
+@media (prefers-reduced-motion:no-preference){ .drawer{animation:slide .18s ease-out} @keyframes slide{from{transform:translateX(24px);opacity:.6}} }
+body.ro .w{display:none!important}
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><div class="brand-mark">LL</div><h1>Learning Log</h1></div>
+    <div>
+      <div class="rail-label">Study</div>
+      <nav class="nav" id="nav-study"></nav>
+    </div>
+    <div>
+      <div class="rail-label">Sections</div>
+      <nav class="nav" id="nav-sections"></nav>
+    </div>
+    <div class="rail-foot">
+      <button class="ghost-btn" id="export-btn" type="button">Export all notes (JSON)</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <label class="search" for="q"><span class="mono" aria-hidden="true" style="color:var(--muted)">/</span><input id="q" type="search" placeholder="Search notes, tags, sections" autocomplete="off"></label>
+      <button class="btn w" id="add-btn" type="button">+ Add note</button>
+      <button class="btn primary" id="bot-btn" type="button">Study bot</button>
+    </div>
+    <div class="content" id="content"><div class="notice">Opening your notebook…</div></div>
+  </div>
+</div>
+<div id="drawer-root"></div>
+<div id="modal-root"></div>
+
+<script>
+(() => {
+const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
+const COLORS = 6;
+const S = { sections: [], notes: [], activity: { days: {} }, view: { type: "home" }, q: "", loaded: { s: false, n: false }, timedOut: false, dbOk: true };
+let db = null, canWrite = true, downloads = null, sample = null;
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k === "style") el.setAttribute("style", v);
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+const $ = id => document.getElementById(id);
+function todayStr(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return todayStr(d); }
+function daysUntil(s) { if (!s) return null; const [y, m, d] = s.split("-").map(Number); const t = new Date(y, m - 1, d); const n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((t - n) / 86400000); }
+function fmtDate(iso) { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
+function secById(id) { return S.sections.find(s => s.id === id); }
+function secColor(sec) { if (!sec) return "var(--muted)"; const i = S.sections.indexOf(sec); return "var(--c" + ((i < 0 ? 0 : i) % COLORS + 1) + ")"; }
+function notesIn(id) { return S.notes.filter(n => n.sectionId === id); }
+function isDue(n) { const d = daysUntil(n.due); return d !== null && d <= 0; }
+function dueNotes() { return S.notes.filter(isDue).sort((a, b) => (a.due || "").localeCompare(b.due || "")); }
+function md(src, cls) {
+  const box = h("div", { class: "prose" + (cls ? " " + cls : "") });
+  try {
+    if (window.marked && window.DOMPurify) {
+      box.innerHTML = DOMPurify.sanitize(marked.parse(String(src || ""), { breaks: true }));
+      box.querySelectorAll("a").forEach(a => { const href = a.getAttribute("href") || ""; if (/^https:\/\//i.test(href)) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("href"); } });
+      return box;
+    }
+  } catch (e) {}
+  box.classList.add("plain"); box.textContent = String(src || ""); return box;
+}
+function pill(n) {
+  const d = daysUntil(n.due);
+  if (!n.reviews) {
+    if (d !== null && d <= 0) return h("span", { class: "pill due", text: "Due today" });
+    return h("span", { class: "pill new", text: "New" });
+  }
+  if (d <= 0) return h("span", { class: "pill due", text: d < 0 ? "Overdue " + -d + "d" : "Due today" });
+  return h("span", { class: "pill later", text: "Review in " + d + "d" });
+}
+function go(view) { S.view = view; window.scrollTo({ top: 0 }); render(); }
+
+/* ---------- navigation ---------- */
+function renderNav() {
+  const v = S.view;
+  const due = dueNotes().length;
+  const study = $("nav-study"); study.replaceChildren(
+    h("button", { class: "nav-item" + (v.type === "home" ? " on" : ""), type: "button", onclick: () => go({ type: "home" }) }, h("span", { class: "name", text: "Overview" })),
+    h("button", { class: "nav-item" + (v.type === "revise" ? " on" : ""), type: "button", onclick: () => go({ type: "revise" }) }, h("span", { class: "name", text: "Revise today" }), due ? h("span", { class: "badge", text: String(due) }) : null)
+  );
+  const secs = $("nav-sections");
+  secs.replaceChildren(
+    ...S.sections.map(s => h("button", { class: "nav-item" + ((v.type === "section" && v.id === s.id) || (v.type === "note" && secById(noteById(v.id)?.sectionId) === s) ? " on" : ""), type: "button", style: "--sc:" + secColor(s), onclick: () => go({ type: "section", id: s.id }) },
+      h("span", { class: "dot" }), h("span", { class: "name", text: s.name }), h("span", { class: "count", text: String(notesIn(s.id).length) }))),
+    h("button", { class: "ghost-btn w", type: "button", onclick: () => openSectionModal() }, "+ New section")
+  );
+}
+function noteById(id) { return S.notes.find(n => n.id === id); }
+
+/* ---------- main views ---------- */
+function render() { renderNav(); renderMain(); }
+function renderMain() {
+  const c = $("content");
+  const top = [];
+  if (!S.dbOk) top.push(h("div", { class: "notice", text: "Saved notes aren't available in this view. Open this page signed in to claude.ai to read and add notes." }));
+  else if (!(S.loaded.s && S.loaded.n)) { c.replaceChildren(h("div", { class: "notice", text: S.timedOut ? "Can't reach your saved notes yet. Check your connection; the page will fill in once they load." : "Opening your notebook…" })); return; }
+  if (S.q.trim()) { c.replaceChildren(...top, viewSearch()); return; }
+  const v = S.view;
+  let body;
+  if (v.type === "section" && secById(v.id)) body = viewSection(secById(v.id));
+  else if (v.type === "note" && noteById(v.id)) body = viewNote(noteById(v.id));
+  else if (v.type === "revise") body = viewRevise();
+  else body = viewHome();
+  c.replaceChildren(...top, ...[].concat(body));
+}
+
+function streak() {
+  const days = S.activity.days || {};
+  let n = 0; const d = new Date();
+  if (!days[todayStr(d)]) d.setDate(d.getDate() - 1);
+  while (days[todayStr(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function viewHome() {
+  const due = dueNotes().length;
+  const thisWeek = S.notes.filter(n => n.createdAt && (Date.now() - new Date(n.createdAt)) < 7 * 864e5).length;
+  const st = streak();
+  const out = [
+    h("div", { class: "page-head" },
+      h("div", {}, h("div", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) }), h("h2", { text: "Your learning, in one place" })),
+      h("div", { class: "head-actions" }, due ? h("button", { class: "btn primary", type: "button", onclick: () => go({ type: "revise" }) }, "Start revision · " + due) : null)),
+    h("div", { class: "stats" },
+      h("div", { class: "stat" + (due ? " hot" : "") }, h("b", { class: "mono", text: String(due) }), h("span", { text: "due for revision today" })),
+      h("div", { class: "stat" }, h("b", { class: "mono", text: String(S.notes.length) }), h("span", { text: "notes saved" })),
+      h("div", { class: "stat" }, h("b", { class: "mono", text: String(thisWeek) }), h("span", { text: "added this week" })),
+      h("div", { class: "stat" }, h("b", { class: "mono", text: st + (st === 1 ? " day" : " days") }), h("span", { text: "study streak" })))
+  ];
+  if (!S.sections.length) {
+    out.push(h("div", { class: "empty" }, h("h3", { text: "No sections yet" }), h("p", { text: "Create sections like Machine Learning, Deep Learning or LLMs, then add what you learn to each." }), h("button", { class: "btn primary w", type: "button", onclick: () => openSectionModal() }, "+ New section")));
+    return out;
+  }
+  out.push(h("div", { class: "eyebrow", text: "Sections" }));
+  out.push(h("div", { class: "grid" }, S.sections.map(s => {
+    const ns = notesIn(s.id); const d = ns.filter(isDue).length; const last = ns[0];
+    return h("button", { class: "sec-card", type: "button", style: "--sc:" + secColor(s), onclick: () => go({ type: "section", id: s.id }) },
+      h("h3", { text: s.name }),
+      h("div", { class: "sec-meta" }, h("span", { text: ns.length + (ns.length === 1 ? " note" : " notes") }), d ? h("span", { style: "color:var(--due)", text: d + " due" }) : null),
+      h("div", { class: "sec-last", text: last ? "Latest: " + last.title : "Nothing added yet" }));
+  })));
+  const recent = S.notes.slice(0, 6);
+  if (recent.length) { out.push(h("div", { class: "eyebrow", text: "Recently added" })); out.push(noteList(recent, true)); }
+  return out;
+}
+
+function noteList(list, showSection) {
+  return h("div", { class: "list" }, list.map(n => {
+    const sec = secById(n.sectionId);
+    return h("button", { class: "row", type: "button", onclick: () => go({ type: "note", id: n.id }) },
+      h("div", { class: "row-title", text: n.title || "Untitled" }), pill(n),
+      h("div", { class: "row-sub" },
+        showSection && sec ? h("span", { class: "chip", style: "--sc:" + secColor(sec) }, h("span", { class: "dot" }), sec.name) : null,
+        h("span", { class: "mono", text: fmtDate(n.createdAt) }),
+        (n.tags || []).map(t => h("span", { class: "tag", text: "#" + t })),
+        n.question ? h("span", { class: "tag", text: "· flashcard" }) : null));
+  }));
+}
+
+function viewSection(sec) {
+  const ns = notesIn(sec.id);
+  const out = [h("div", { class: "page-head" },
+    h("div", {}, h("div", { class: "eyebrow", style: "color:" + secColor(sec), text: "Section · " + ns.length + (ns.length === 1 ? " note" : " notes") }), h("h2", { text: sec.name })),
+    h("div", { class: "head-actions" },
+      h("button", { class: "btn primary w", type: "button", onclick: () => openNoteModal(null, sec.id) }, "+ Add to " + sec.name),
+      ns.length ? h("button", { class: "btn", type: "button", onclick: () => openBot("sec:" + sec.id, "summary") }, "Summarize section") : null,
+      ns.length ? h("button", { class: "btn", type: "button", onclick: () => openBot("sec:" + sec.id, "quiz") }, "Quiz me") : null,
+      h("button", { class: "btn w", type: "button", onclick: () => openSectionModal(sec) }, "Edit section")))];
+  if (!ns.length) out.push(h("div", { class: "empty" }, h("h3", { text: "Nothing in " + sec.name + " yet" }), h("p", { text: "Add a concept, a formula, a code snippet or a link you studied. It will come back for revision tomorrow." }), h("button", { class: "btn primary w", type: "button", onclick: () => openNoteModal(null, sec.id) }, "+ Add first note")));
+  else out.push(noteList(ns, false));
+  return out;
+}
+
+function ladder(level, reviewed) {
+  return h("div", { class: "ladder", title: "Spaced repetition steps (days between reviews)" }, h("span", { class: "eyebrow", style: "background:none;padding:0 4px 0 0", text: "Interval" }),
+    INTERVALS.map((d, i) => h("span", { class: reviewed && i === level ? "on" : "", text: d + "d" })));
+}
+
+function viewNote(n) {
+  const sec = secById(n.sectionId);
+  const del = h("button", { class: "btn danger w", type: "button" }, "Delete");
+  let armed = false;
+  del.addEventListener("click", async () => {
+    if (!armed) { armed = true; del.classList.add("armed"); del.textContent = "Click again to delete"; setTimeout(() => { armed = false; del.classList.remove("armed"); del.textContent = "Delete"; }, 4000); return; }
+    try { await db.collection("notes").doc(n.id).delete(); go(sec ? { type: "section", id: sec.id } : { type: "home" }); } catch (e) { del.textContent = "Couldn't delete"; }
+  });
+  const d = daysUntil(n.due);
+  const card = h("article", { class: "note" },
+    h("div", {}, sec ? h("button", { class: "chip", type: "button", style: "--sc:" + secColor(sec) + ";border:0;cursor:pointer", onclick: () => go({ type: "section", id: sec.id }) }, h("span", { class: "dot" }), sec.name) : null),
+    h("h2", { text: n.title || "Untitled" }),
+    h("div", { class: "meta-line" },
+      h("span", { text: "Added " + fmtDate(n.createdAt) }),
+      n.updatedAt && n.updatedAt !== n.createdAt ? h("span", { text: "Edited " + fmtDate(n.updatedAt) }) : null,
+      h("span", { text: (n.reviews || 0) + " reviews" }),
+      h("span", { text: d === null ? "" : d <= 0 ? "Due now" : "Next review in " + d + "d" }),
+      (n.tags || []).map(t => h("span", { text: "#" + t }))),
+    n.body ? md(n.body) : h("p", { class: "bot-hint", text: "No notes written for this one." }),
+    n.question ? h("div", { class: "flash" }, h("div", { class: "eyebrow", text: "Flashcard" }), h("div", { class: "q", text: n.question }), n.answer ? md(n.answer) : null) : null,
+    ladder(n.level || 0, (n.reviews || 0) > 0),
+    h("div", { class: "actions" },
+      h("button", { class: "btn w", type: "button", onclick: () => openNoteModal(n) }, "Edit"),
+      h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "simple") }, "Explain simply"),
+      h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "quiz") }, "Quiz me on this"),
+      del));
+  return [card];
+}
+
+/* ---------- revision ---------- */
+let revealed = false, sessionDone = 0;
+function viewRevise() {
+  const due = dueNotes();
+  const head = h("div", { class: "page-head" }, h("div", {}, h("div", { class: "eyebrow", text: "Spaced repetition · 1 → 3 → 7 → 14 → 30 → 60 → 120 days" }), h("h2", { text: "Revise today" })));
+  if (!due.length) {
+    return [head, h("div", { class: "empty" }, h("h3", { text: sessionDone ? "Done for today. " + sessionDone + " reviewed." : "Nothing due right now" }),
+      h("p", { text: "New notes come back the day after you add them, then at growing gaps as you remember them." }),
+      h("button", { class: "btn", type: "button", onclick: () => go({ type: "home" }) }, "Back to overview"))];
+  }
+  const n = due[0]; const sec = secById(n.sectionId);
+  const total = due.length + sessionDone;
+  const card = h("div", { class: "review-card" },
+    h("div", { class: "row-sub" }, sec ? h("span", { class: "chip", style: "--sc:" + secColor(sec) }, h("span", { class: "dot" }), sec.name) : null, h("span", { class: "mono", text: due.length + " left" })),
+    h("h3", { text: n.question || n.title }),
+    n.question ? h("div", { class: "bot-hint", text: "From: " + n.title } ) : h("div", { class: "bot-hint", text: "Try recalling the key ideas before you reveal your notes." }));
+  if (!revealed) card.append(h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: () => { revealed = true; renderMain(); } }, n.question ? "Show answer" : "Show my notes")));
+  else {
+    if (n.question && n.answer) card.append(md(n.answer));
+    if (n.body) card.append(md(n.body));
+    const lvl = n.level || 0;
+    const nextUp = INTERVALS[Math.min(lvl + ((n.reviews || 0) ? 1 : 0), INTERVALS.length - 1)];
+    const hard = Math.max(1, Math.round(INTERVALS[lvl] / 2));
+    card.append(h("div", { class: "grade w" },
+      h("button", { class: "btn", type: "button", onclick: () => grade(n, "forgot") }, "Forgot", h("small", { text: "again tomorrow" })),
+      h("button", { class: "btn", type: "button", onclick: () => grade(n, "hard") }, "Hard", h("small", { text: "in " + hard + "d" })),
+      h("button", { class: "btn primary", type: "button", onclick: () => grade(n, "good") }, "Remembered", h("small", { text: "in " + nextUp + "d" }))));
+  }
+  return [head, h("div", { class: "progress" }, h("i", { style: "width:" + Math.round(100 * sessionDone / total) + "%" })), card];
+}
+async function grade(n, how) {
+  let lvl = n.level || 0;
+  const reviewed = (n.reviews || 0) > 0;
+  let days;
+  if (how === "forgot") { lvl = 0; days = 1; }
+  else if (how === "hard") { days = Math.max(1, Math.round(INTERVALS[lvl] / 2)); }
+  else { if (reviewed) lvl = Math.min(lvl + 1, INTERVALS.length - 1); days = INTERVALS[lvl]; }
+  try {
+    await db.collection("notes").doc(n.id).update({ level: lvl, due: addDays(days), reviews: (n.reviews || 0) + 1, lastReviewed: new Date().toISOString() });
+    sessionDone++; revealed = false; logActivity();
+  } catch (e) { $("content").prepend(h("div", { class: "notice", text: "Couldn't save that review. Try again in a moment." })); }
+}
+let actBusy = Promise.resolve();
+function logActivity() {
+  actBusy = actBusy.then(async () => {
+    const days = Object.assign({}, S.activity.days || {}); const t = todayStr();
+    days[t] = (days[t] || 0) + 1;
+    const keys = Object.keys(days).sort(); while (keys.length > 400) delete days[keys.shift()];
+    S.activity = { days };
+    try { await db.doc("meta/activity").set({ days }); } catch (e) {}
+  });
+}
+
+/* ---------- search ---------- */
+function viewSearch() {
+  const q = S.q.trim().toLowerCase();
+  const hits = S.notes.filter(n => [n.title, n.body, n.question, n.answer, (n.tags || []).join(" "), secById(n.sectionId)?.name].join(" ").toLowerCase().includes(q));
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:16px" },
+    h("div", { class: "page-head" }, h("div", {}, h("div", { class: "eyebrow", text: hits.length + (hits.length === 1 ? " match" : " matches") }), h("h2", { text: "Search: " + S.q.trim() }))));
+  wrap.append(hits.length ? noteList(hits, true) : h("div", { class: "empty" }, h("p", { text: "No notes match. Try a tag or a shorter word." })));
+  return wrap;
+}
+
+/* ---------- modals ---------- */
+function closeModal() { $("modal-root").replaceChildren(); }
+function modal(content) {
+  const ov = h("div", { class: "overlay", onclick: e => { if (e.target === ov) closeModal(); } }, h("div", { class: "modal", role: "dialog", "aria-modal": "true" }, content));
+  $("modal-root").replaceChildren(ov);
+  const f = ov.querySelector("input,textarea,select"); if (f) f.focus();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("modal-root").firstChild) closeModal(); else if ($("drawer-root").firstChild) closeBot(); } });
+
+function openSectionModal(sec) {
+  const name = h("input", { id: "sec-name", type: "text", value: sec ? sec.name : "", placeholder: "e.g. Reinforcement Learning", maxlength: "60" });
+  const err = h("div", { class: "err" });
+  const save = h("button", { class: "btn primary", type: "submit" }, sec ? "Save" : "Create section");
+  const foot = h("div", { class: "modal-foot" });
+  if (sec) {
+    const count = notesIn(sec.id).length; let armed = false;
+    const del = h("button", { class: "btn danger", type: "button", style: "margin-right:auto" }, "Delete section");
+    del.addEventListener("click", async () => {
+      if (!armed) { armed = true; del.classList.add("armed"); del.textContent = count ? "Delete with " + count + " notes?" : "Click again to delete"; return; }
+      try { for (const n of notesIn(sec.id)) await db.collection("notes").doc(n.id).delete(); await db.collection("sections").doc(sec.id).delete(); closeModal(); go({ type: "home" }); } catch (e) { err.textContent = "Couldn't delete the section."; }
+    });
+    foot.append(del);
+  }
+  foot.append(h("button", { class: "btn", type: "button", onclick: closeModal }, "Cancel"), save);
+  const form = h("form", { style: "display:flex;flex-direction:column;gap:14px" },
+    h("h3", { text: sec ? "Edit section" : "New section" }),
+    h("div", { class: "field" }, h("label", { for: "sec-name", text: "Section name" }), name), err, foot);
+  form.addEventListener("submit", async e => {
+    e.preventDefault(); const v = name.value.trim(); if (!v) { err.textContent = "Give the section a name."; return; }
+    if (S.sections.some(s => s.name.toLowerCase() === v.toLowerCase() && s !== sec)) { err.textContent = "A section with this name already exists."; return; }
+    save.disabled = true;
+    try {
+      if (sec) await db.collection("sections").doc(sec.id).update({ name: v });
+      else { const ref = await db.collection("sections").add({ name: v, order: S.sections.length ? Math.max(...S.sections.map(s => s.order || 0)) + 1 : 1, createdAt: new Date().toISOString() }); S.view = { type: "section", id: ref.id }; }
+      closeModal(); render();
+    } catch (e2) { save.disabled = false; err.textContent = "Couldn't save. Try again."; }
+  });
+  modal(form);
+}
+
+function openNoteModal(note, sectionId, prefill) {
+  if (!S.sections.length) { openSectionModal(); return; }
+  const p = Object.assign({}, note || {}, prefill || {});
+  const sel = h("select", { id: "n-sec" }, S.sections.map(s => h("option", { value: s.id, text: s.name })));
+  sel.value = p.sectionId || sectionId || (S.view.type === "section" ? S.view.id : S.sections[0].id);
+  const title = h("input", { id: "n-title", type: "text", value: p.title || "", placeholder: "e.g. Bias–variance tradeoff", maxlength: "160" });
+  const body = h("textarea", { id: "n-body", placeholder: "What did you learn? Markdown works: **bold**, - lists, `code`, ```code blocks```" }); body.value = p.body || "";
+  const tags = h("input", { id: "n-tags", type: "text", value: (p.tags || []).join(", "), placeholder: "regularization, overfitting" });
+  const q = h("textarea", { id: "n-q", class: "short", placeholder: "e.g. Why does L2 regularization reduce overfitting?" }); q.value = p.question || "";
+  const a = h("textarea", { id: "n-a", class: "short", placeholder: "Short answer you want to recall" }); a.value = p.answer || "";
+  const err = h("div", { class: "err" });
+  const save = h("button", { class: "btn primary", type: "submit" }, note ? "Save changes" : "Save note");
+  const form = h("form", { style: "display:flex;flex-direction:column;gap:14px" },
+    h("h3", { text: note ? "Edit note" : "Add what you learned" }),
+    h("div", { class: "two" },
+      h("div", { class: "field" }, h("label", { for: "n-sec", text: "Section" }), sel),
+      h("div", { class: "field" }, h("label", { for: "n-tags" }, "Tags ", h("span", { class: "hint", text: "comma separated" })), tags)),
+    h("div", { class: "field" }, h("label", { for: "n-title", text: "Title" }), title),
+    h("div", { class: "field" }, h("label", { for: "n-body", text: "Notes" }), body),
+    h("details", { class: "extra", open: p.question ? true : null }, h("summary", { text: "Add a flashcard (optional)" }),
+      h("div", { style: "display:flex;flex-direction:column;gap:12px" },
+        h("div", { class: "field" }, h("label", { for: "n-q", text: "Question" }), q),
+        h("div", { class: "field" }, h("label", { for: "n-a", text: "Answer" }), a))),
+    err,
+    h("div", { class: "modal-foot" }, h("button", { class: "btn", type: "button", onclick: closeModal }, "Cancel"), save));
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const t = title.value.trim(); if (!t) { err.textContent = "Add a title so you can find this later."; title.focus(); return; }
+    const now = new Date().toISOString();
+    const data = { sectionId: sel.value, title: t, body: body.value, tags: tags.value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean).slice(0, 20), question: q.value.trim(), answer: a.value.trim(), updatedAt: now };
+    save.disabled = true;
+    try {
+      if (note) { await db.collection("notes").doc(note.id).update(data); closeModal(); go({ type: "note", id: note.id }); }
+      else {
+        Object.assign(data, { createdAt: now, level: 0, reviews: 0, due: addDays(1) });
+        const ref = await db.collection("notes").add(data); logActivity(); closeModal(); go({ type: "note", id: ref.id });
+      }
+    } catch (e2) { save.disabled = false; err.textContent = e2 && e2.code === "quota_exceeded" ? "Storage is full. Delete a few old notes first." : "Couldn't save. Try again."; }
+  });
+  modal(form);
+}
+
+/* ---------- study bot ---------- */
+const B = { scope: "all", turns: [], busy: false, ctl: null, el: null };
+const QUICK = {
+  summary: "Summarize these notes for revision: the main ideas in a few bullets, the key terms with a one-line definition each, and the 3 things I should remember most.",
+  points: "Turn these notes into a compact revision sheet I can read in 2 minutes.",
+  quiz: "Quiz me with 5 questions on these notes, mixing easy and hard. List the questions first, then put the answers at the end under an 'Answers' heading.",
+  simple: "Explain this topic simply, as if to a beginner, with one everyday analogy and one small example.",
+  gaps: "Based on these notes, what important related topics am I missing? Suggest 3 to 5 things to study next, with one line on why each matters."
+};
+function scopeNotes(scope) {
+  if (scope.startsWith("sec:")) return notesIn(scope.slice(4));
+  if (scope.startsWith("note:")) { const n = noteById(scope.slice(5)); return n ? [n] : []; }
+  return S.notes;
+}
+function scopeLabel(scope) {
+  if (scope.startsWith("sec:")) return "Section: " + (secById(scope.slice(4))?.name || "?");
+  if (scope.startsWith("note:")) return "Note: " + (noteById(scope.slice(5))?.title || "?");
+  return "All my notes";
+}
+function contextText(scope) {
+  let out = ""; const LIMIT = 90000;
+  for (const n of scopeNotes(scope)) {
+    const sec = secById(n.sectionId)?.name || "";
+    const chunk = "### " + n.title + " [" + sec + "]" + ((n.tags || []).length ? " tags: " + n.tags.join(", ") : "") + "\n" + (n.body || "") + (n.question ? "\nQ: " + n.question + "\nA: " + (n.answer || "") : "") + "\n\n";
+    if (out.length + chunk.length > LIMIT) { out += "(More notes left out for length.)\n"; break; }
+    out += chunk;
+  }
+  return out || "(No notes in this scope yet.)";
+}
+function closeBot() { if (B.ctl) B.ctl.abort(); $("drawer-root").replaceChildren(); B.el = null; }
+function openBot(scope, quick) {
+  if (scope && scope !== B.scope) { B.scope = scope; B.turns = []; }
+  if (!B.el) buildDrawer(); else syncScope();
+  if (quick) ask(QUICK[quick]);
+}
+function buildDrawer() {
+  const sel = h("select", { id: "bot-scope", "aria-label": "What the bot reads" });
+  const msgs = h("div", { class: "msgs", "aria-live": "polite" });
+  const input = h("textarea", { id: "bot-input", placeholder: "Ask about your notes…", rows: "1" });
+  const send = h("button", { class: "btn primary", type: "button" }, "Send");
+  const stop = h("button", { class: "btn", type: "button", hidden: true }, "Stop");
+  send.addEventListener("click", () => { const v = input.value.trim(); if (v) { input.value = ""; ask(v); } });
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send.click(); } });
+  stop.addEventListener("click", () => B.ctl && B.ctl.abort());
+  sel.addEventListener("change", () => { B.scope = sel.value; B.turns = []; renderMsgs(); });
+  const quick = h("div", { class: "quick" },
+    h("button", { type: "button", onclick: () => ask(QUICK.summary) }, "Summarize"),
+    h("button", { type: "button", onclick: () => ask(QUICK.points) }, "Revision sheet"),
+    h("button", { type: "button", onclick: () => ask(QUICK.quiz) }, "Quiz me"),
+    h("button", { type: "button", onclick: () => ask(QUICK.simple) }, "Explain simply"),
+    h("button", { type: "button", onclick: () => ask(QUICK.gaps) }, "What to learn next"));
+  const drawer = h("aside", { class: "drawer", "aria-label": "Study bot" },
+    h("div", { class: "drawer-head" },
+      h("div", { class: "drawer-title" }, h("h3", { text: "Study bot" }), h("button", { class: "icon-btn", type: "button", "aria-label": "Close study bot", onclick: closeBot }, "×")),
+      h("div", { class: "field" }, h("label", { for: "bot-scope", class: "hint", style: "font-weight:400;color:var(--muted);font-size:12px", text: "Reads from" }), sel), quick),
+    msgs,
+    h("div", { class: "drawer-foot" }, input, stop, send));
+  $("drawer-root").replaceChildren(drawer);
+  B.el = { sel, msgs, input, send, stop };
+  syncScope(); renderMsgs();
+}
+function syncScope() {
+  if (!B.el) return;
+  const { sel } = B.el;
+  const opts = [["all", "All my notes (" + S.notes.length + ")"], ...S.sections.map(s => ["sec:" + s.id, s.name + " (" + notesIn(s.id).length + ")"])];
+  if (B.scope.startsWith("note:") && noteById(B.scope.slice(5))) opts.push([B.scope, "This note: " + noteById(B.scope.slice(5)).title]);
+  if (!opts.some(o => o[0] === B.scope)) { B.scope = "all"; B.turns = []; }
+  sel.replaceChildren(...opts.map(([v, t]) => h("option", { value: v, text: t })));
+  sel.value = B.scope;
+}
+function renderMsgs(liveText) {
+  if (!B.el) return;
+  const { msgs } = B.el;
+  const items = [];
+  if (!B.turns.length && liveText == null) {
+    items.push(h("div", { class: "bot-hint" }, h("p", { text: "Ask anything about " + scopeLabel(B.scope).replace(/^\w+: /, "") + ", or pick a quick action above." }),
+      h("p", { text: "The bot reads only the notes in the scope you pick, and says when it adds knowledge from outside them." })));
+  }
+  B.turns.forEach((t, i) => {
+    if (t.role === "user") items.push(h("div", { class: "msg user", text: t.label || t.content }));
+    else {
+      const sec = B.scope.startsWith("sec:") ? B.scope.slice(4) : B.scope.startsWith("note:") ? noteById(B.scope.slice(5))?.sectionId : null;
+      items.push(h("div", { class: "msg bot" }, md(t.content), canWrite ? h("div", { class: "actions" },
+        h("button", { class: "btn small", type: "button", onclick: () => openNoteModal(null, sec, { sectionId: sec || undefined, title: (B.turns[i - 1]?.label || "Summary") + " · " + new Date().toLocaleDateString(), body: t.content }) }, "Save as note"),
+        h("button", { class: "btn small", type: "button", onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(t.content).then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Copy failed"; }); } }, "Copy")) : null));
+    }
+  });
+  if (liveText != null) items.push(h("div", { class: "msg bot" }, liveText ? md(liveText) : h("div", { class: "thinking", text: "Thinking…" })));
+  if (B.error) items.push(h("div", { class: "notice", text: B.error }));
+  msgs.replaceChildren(...items);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+const QUICK_LABEL = { [QUICK.summary]: "Summarize", [QUICK.points]: "Revision sheet", [QUICK.quiz]: "Quiz me", [QUICK.simple]: "Explain simply", [QUICK.gaps]: "What to learn next" };
+async function ask(text) {
+  if (!B.el || B.busy) return;
+  B.error = "";
+  if (!sample) { B.error = "The study bot isn't available in this view. Open the page in claude.ai while signed in."; renderMsgs(); return; }
+  B.turns.push({ role: "user", content: text, label: QUICK_LABEL[text] });
+  const rules = "You are a friendly study assistant inside my personal learning notebook (topics like machine learning, deep learning, AI, agents and LLMs). Use the notes below as your main source. When you add facts that aren't in the notes, mark them briefly as (beyond your notes). Answer in clear Markdown with short headings and bullets; keep it focused and easy to revise from.\n\nScope: " + scopeLabel(B.scope) + "\n\nMY NOTES:\n" + contextText(B.scope);
+  const turns = [{ role: "user", content: rules }, ...B.turns.slice(-12).map(t => ({ role: t.role, content: t.content }))];
+  B.busy = true; B.ctl = new AbortController();
+  B.el.send.disabled = true; B.el.stop.hidden = false;
+  renderMsgs("");
+  try {
+    const { text: out, truncated } = await sample(turns, { cache: false, signal: B.ctl.signal, onText: ({ text: t }) => renderMsgs(t) });
+    B.turns.push({ role: "assistant", content: out + (truncated ? "\n\n_(Answer cut short. Ask for a smaller part.)_" : "") });
+  } catch (e) {
+    if (e && e.text) B.turns.push({ role: "assistant", content: e.text + "\n\n_(Stopped.)_" });
+    else B.turns.pop();
+    const c = e && e.code;
+    if (c === "cancelled") {}
+    else if (c === "not_granted" || c === "sampling_disabled") { B.error = "The bot needs permission to use Claude. Allow it from this page's Permissions menu, then try again."; }
+    else if (c === "rate_limited") B.error = "Too many requests right now. Wait a minute and try again.";
+    else if (c === "prompt_too_large") B.error = "Too many notes to read at once. Pick a single section instead.";
+    else if (c === "session_expired") B.error = "Your session expired. Sign in to claude.ai again.";
+    else B.error = "The bot couldn't answer just now. Try again.";
+  } finally {
+    B.busy = false; B.ctl = null;
+    if (B.el) { B.el.send.disabled = false; B.el.stop.hidden = true; renderMsgs(); }
+  }
+}
+
+/* ---------- top bar ---------- */
+$("q").addEventListener("input", e => { S.q = e.target.value; renderMain(); });
+$("add-btn").addEventListener("click", () => openNoteModal(null));
+$("bot-btn").addEventListener("click", () => { if (B.el) closeBot(); else openBot(S.view.type === "section" ? "sec:" + S.view.id : S.view.type === "note" ? "note:" + S.view.id : null); });
+$("export-btn").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  const data = JSON.stringify({ exportedAt: new Date().toISOString(), sections: S.sections, notes: S.notes }, null, 2);
+  if (!downloads) { b.textContent = "Export isn't available here"; return; }
+  try { await downloads.save({ filename: "learning-log-" + todayStr() + ".json", data }); b.textContent = "Exported"; }
+  catch (err) { b.textContent = "Export cancelled"; }
+  setTimeout(() => { b.textContent = "Export all notes (JSON)"; }, 3000);
+});
+
+/* ---------- boot ---------- */
+render();
+(async () => {
+  if (!window.claude || !window.claude.use) { S.dbOk = false; render(); return; }
+  const [dbNs, user, smp, dl] = await Promise.all(["db", "user", "sample", "downloads"].map(n => window.claude.use(n).catch(() => null)));
+  db = dbNs; sample = smp; downloads = dl;
+  if (!db) { S.dbOk = false; document.body.classList.add("ro"); render(); return; }
+  try { const c = user ? await user.can("data.write") : null; if (c === false) { canWrite = false; document.body.classList.add("ro"); } } catch (e) {}
+  const timer = setTimeout(() => { S.timedOut = true; render(); }, 10000);
+  const done = () => { if (S.loaded.s && S.loaded.n) clearTimeout(timer); };
+  db.collection("sections").onSnapshot(snap => {
+    S.sections = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)));
+    if (!snap.metadata.fromCache) S.loaded.s = true; else if (snap.size) S.loaded.s = true;
+    done(); render(); syncScope();
+  }, () => { S.loaded.s = true; render(); });
+  db.collection("notes").onSnapshot(snap => {
+    S.notes = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    if (!snap.metadata.fromCache) S.loaded.n = true; else if (snap.size) S.loaded.n = true;
+    done(); render(); syncScope();
+  }, () => { S.loaded.n = true; render(); });
+  db.doc("meta/activity").onSnapshot(snap => { if (snap.exists) S.activity = snap.data(); renderMain(); }, () => {});
+})();
+})();
+</script>

@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-29T13:00:00.000Z",
+  "exportedAt": "2026-11-29T14:05:00.000Z",
   "sections": [
     {
       "id": "agents",
@@ -99,9 +99,30 @@
       "updatedAt": "2026-11-29T10:30:00.000Z"
     },
     {
+      "id": "ml-python-tools",
+      "answer": "1) Create the model, e.g. model = LinearRegression(). 2) Train it with model.fit(X_train, y_train). 3) Predict with model.predict(X_new). Then evaluate predictions on the test set with a metric.",
+      "body": "### Where to run code\n- **Easiest: Google Colab** (colab.research.google.com): free, runs in the browser, all four libraries already installed.\n- On your laptop: install Python, then `pip install numpy pandas matplotlib scikit-learn jupyter` and run `jupyter notebook`.\n\n### The 4 libraries\n| Library | Job | Think of it as |\n|---|---|---|\n| **NumPy** | Fast maths on arrays | A super-fast calculator for lists of numbers |\n| **Pandas** | Tables of data | Excel inside Python |\n| **Matplotlib** | Charts | Drawing graphs to *see* the data |\n| **scikit-learn** | ML algorithms | A toolbox of ready-made models |\n\nThe usual imports (everyone uses these short names):\n```python\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n```\n\n---\n## 1. NumPy: arrays and fast maths\n```python\nprices = np.array([65, 120, 40, 85])   # house prices in lakhs\n\nprices.mean()          # 77.5\nprices.max()           # 120\nprices * 1.05          # add 5% to every price at once (no loop)\nprices[prices > 60]    # filter: array([ 65, 120,  85])\n\nX = np.array([[1200, 2],\n              [2000, 3],\n              [900,  1]])   # rows = houses, columns = size, bedrooms\nX.shape                # (3, 2) → 3 rows, 2 columns\nX[:, 0]                # first column (all sizes): [1200, 2000, 900]\n```\n**Why ML needs it:** data and model weights are arrays and matrices. Doing maths on a whole array at once (*vectorization*) is far faster than Python loops. Pandas and scikit-learn are built on top of NumPy.\n\n---\n## 2. Pandas: working with tables\nA table is a **DataFrame**; one column is a **Series**.\n```python\ndf = pd.read_csv(\"houses.csv\")     # load data (also read_excel, read_json)\n\n# Look at the data first\ndf.head()          # first 5 rows\ndf.shape           # (rows, columns)\ndf.info()          # column types + how many non-missing values\ndf.describe()      # count, mean, std, min, quartiles, max for number columns\ndf.isnull().sum()  # missing values per column\n\n# Select and filter\ndf[\"price\"]                          # one column\ndf[[\"size_sqft\", \"bedrooms\"]]        # several columns\ndf[df[\"price\"] > 100]                # rows where price > 100\n\n# Clean (what you learned in Data basics)\ndf = df.drop_duplicates()\ndf[\"bedrooms\"] = df[\"bedrooms\"].fillna(df[\"bedrooms\"].median())\ndf[\"city\"] = df[\"city\"].str.strip().str.title()     # \" hyderabad\" → \"Hyderabad\"\n\n# Summarize\ndf.groupby(\"city\")[\"price\"].mean()    # average price per city\ndf[\"city\"].value_counts()             # how many houses per city\n\n# Encode categories (one-hot)\ndf = pd.get_dummies(df, columns=[\"city\"])\n```\n**Why ML needs it:** about 70–80% of ML work is loading, exploring and cleaning data, and Pandas is the tool for it.\n\n---\n## 3. Matplotlib: see your data\n```python\nplt.scatter(df[\"size_sqft\"], df[\"price\"])   # relationship between two columns\nplt.xlabel(\"Size (sqft)\"); plt.ylabel(\"Price (lakhs)\")\nplt.title(\"Bigger houses cost more\")\nplt.show()\n\ndf[\"price\"].hist(bins=30)     # distribution: is it skewed? any outliers?\nplt.show()\n\ndf.boxplot(column=\"price\")    # box plot → IQR outliers shown as dots\nplt.show()\n```\n**Why ML needs it:** a chart shows patterns, skew and outliers in seconds. Always plot before you model. (**Seaborn** is a popular library on top of Matplotlib for nicer charts.)\n\n---\n## 4. scikit-learn: your first model\nEvery scikit-learn model follows the **same 3 steps**:\n1. **Create** the model: `model = LinearRegression()`\n2. **Train** it: `model.fit(X_train, y_train)`\n3. **Predict**: `model.predict(X_new)`\n\nPreprocessing tools follow a similar pattern: `fit` (learn from training data), `transform` (apply), or `fit_transform` (both).\n\n### Full example: predict house prices\n```python\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\n\n# 1. Data (normally from pd.read_csv)\ndf = pd.DataFrame({\n    \"size_sqft\": [800, 900, 1000, 1200, 1300, 1500, 1700, 2000, 2200, 2500],\n    \"bedrooms\":  [1,   1,   2,    2,    2,    3,    3,    3,    4,    4],\n    \"price\":     [40,  45,  52,   62,   66,   78,   88,   102,  112,  128],  # lakhs\n})\n\n# 2. Features (X) and label (y)\nX = df[[\"size_sqft\", \"bedrooms\"]]\ny = df[\"price\"]\n\n# 3. Train/test split\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\n# 4. Create + train\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\n\n# 5. Evaluate on unseen data\npred = model.predict(X_test)\nprint(\"Average error (lakhs):\", mean_absolute_error(y_test, pred))\n\n# 6. Predict a new house\nnew_house = pd.DataFrame({\"size_sqft\": [1600], \"bedrooms\": [3]})\nprint(\"Predicted price:\", model.predict(new_house))   # roughly 80–85 lakhs\n```\n`random_state=42` just makes the random split the same every run, so results are repeatable.\n\n### Swapping models is one line\n```python\nfrom sklearn.tree import DecisionTreeRegressor\nmodel = DecisionTreeRegressor()      # same fit / predict as before\n```\nThat's the power of scikit-learn: the same interface for dozens of algorithms.\n\n---\n### The everyday ML workflow in code\n1. `pd.read_csv` → load\n2. `head / info / describe / isnull` → explore\n3. `plt.scatter / hist / boxplot` → visualize\n4. `drop_duplicates / fillna / get_dummies` → clean and encode\n5. `train_test_split` → split\n6. `StandardScaler` (if the model needs it) → scale\n7. `model.fit` → train\n8. `model.predict` + a metric → evaluate",
+      "createdAt": "2026-11-29T14:00:00.000Z",
+      "due": "2026-11-30",
+      "level": 0,
+      "question": "What are the 3 steps every scikit-learn model follows?",
+      "reviews": 0,
+      "sectionId": "machine-learning",
+      "tags": [
+        "python",
+        "numpy",
+        "pandas",
+        "matplotlib",
+        "scikit-learn",
+        "first-model"
+      ],
+      "title": "Python tools for ML: NumPy, Pandas, Matplotlib, scikit-learn",
+      "updatedAt": "2026-11-29T14:00:00.000Z"
+    },
+    {
       "id": "ml-roadmap",
       "answer": "",
-      "body": "The order we'll follow. Each step becomes its own note as we learn it.\n\n**Part 1: Foundations**\n- [x] What is Machine Learning\n- [x] How ML came about (history)\n- [x] Data basics: features, labels, train/test split\n- [ ] Python tools: NumPy, Pandas, Matplotlib, scikit-learn\n\n**Part 2: Supervised learning**\n- [ ] Linear regression\n- [ ] Loss functions & gradient descent\n- [ ] Logistic regression (classification)\n- [ ] Decision trees & random forests\n- [ ] k-Nearest Neighbors, SVM\n\n**Part 3: Making models good**\n- [ ] Overfitting vs underfitting, bias–variance tradeoff\n- [ ] Regularization (L1, L2)\n- [ ] Cross-validation\n- [ ] Metrics: accuracy, precision, recall, F1, ROC-AUC, MSE\n- [ ] Feature engineering & scaling\n\n**Part 4: Unsupervised learning**\n- [ ] Clustering: k-means\n- [ ] Dimensionality reduction: PCA\n\n**Part 5: Bridge to Deep Learning**\n- [ ] Ensembles: boosting (XGBoost)\n- [ ] Neural network basics → continue in the Deep Learning section",
+      "body": "The order we'll follow. Each step becomes its own note as we learn it.\n\n**Part 1: Foundations**\n- [x] What is Machine Learning\n- [x] How ML came about (history)\n- [x] Data basics: features, labels, train/test split\n- [x] Python tools: NumPy, Pandas, Matplotlib, scikit-learn\n\n**Part 2: Supervised learning**\n- [ ] Linear regression\n- [ ] Loss functions & gradient descent\n- [ ] Logistic regression (classification)\n- [ ] Decision trees & random forests\n- [ ] k-Nearest Neighbors, SVM\n\n**Part 3: Making models good**\n- [ ] Overfitting vs underfitting, bias–variance tradeoff\n- [ ] Regularization (L1, L2)\n- [ ] Cross-validation\n- [ ] Metrics: accuracy, precision, recall, F1, ROC-AUC, MSE\n- [ ] Feature engineering & scaling\n\n**Part 4: Unsupervised learning**\n- [ ] Clustering: k-means\n- [ ] Dimensionality reduction: PCA\n\n**Part 5: Bridge to Deep Learning**\n- [ ] Ensembles: boosting (XGBoost)\n- [ ] Neural network basics → continue in the Deep Learning section",
       "createdAt": "2026-11-29T10:00:00.000Z",
       "due": "2026-12-06",
       "level": 0,
@@ -113,7 +134,7 @@
         "plan"
       ],
       "title": "ML learning roadmap (our plan)",
-      "updatedAt": "2026-11-29T10:00:00.000Z"
+      "updatedAt": "2026-11-29T14:05:00.000Z"
     },
     {
       "id": "ml-what-is-ml",

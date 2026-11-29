@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
 /* Layout: notebook app — section rail on the left, working area on the right, study bot as a slide-over drawer. */
 :root{
@@ -197,6 +198,47 @@ details.extra[open] summary{margin-bottom:10px}
 }
 @media (prefers-reduced-motion:no-preference){ .drawer{animation:slide .18s ease-out} @keyframes slide{from{transform:translateX(24px);opacity:.6}} }
 body.ro .w{display:none!important}
+
+/* course layout: parts, progress, contents, pager */
+.bar{height:6px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sc,var(--accent));border-radius:6px;transition:width .3s}
+.course-head{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.part{display:flex;flex-direction:column;gap:8px}
+.part-head{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.part-head h3{font-size:19px}
+.trunc{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.row-num{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:10px;font-weight:400}
+.row.done .row-num{color:var(--accent)}
+.check{color:var(--accent);margin-left:6px}
+.sec-card .bar{height:4px}
+.note-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:24px;align-items:start}
+.note-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.crumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.toc{display:flex;flex-direction:column;gap:1px;font-size:13px}
+.toc a{color:var(--muted);text-decoration:none;padding:4px 10px;border-left:2px solid var(--line);cursor:pointer;line-height:1.35}
+.toc a.l1{padding-left:22px;font-size:12.5px}
+.toc a.l2{padding-left:34px;font-size:12px}
+.toc a:hover{color:var(--ink);border-left-color:var(--muted)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc-side{position:sticky;top:84px;max-height:calc(100vh - 110px);overflow:auto;display:flex;flex-direction:column;gap:8px}
+.toc-inline{display:none;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.toc-inline summary{cursor:pointer;font-weight:600;font-size:14px}
+.toc-inline[open] summary{margin-bottom:8px}
+.prose [id]{scroll-margin-top:84px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pager button{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;min-width:0}
+.pager button:hover{border-color:var(--accent)}
+.pager .next{grid-column:2;text-align:right;align-items:flex-end}
+.pager b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.btn.done{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.hljs-keyword,.hljs-built_in,.hljs-literal,.hljs-selector-tag{color:var(--c4)}
+.hljs-string,.hljs-regexp{color:var(--c6)}
+.hljs-number,.hljs-symbol{color:var(--c3)}
+.hljs-comment,.hljs-quote{color:var(--muted);font-style:italic}
+.hljs-title,.hljs-title.function_,.hljs-title.class_,.hljs-attr,.hljs-property{color:var(--c2)}
+.hljs-meta,.hljs-doctag{color:var(--c5)}
+@media (max-width:1100px){ .note-layout{grid-template-columns:minmax(0,1fr)} .toc-side{display:none} .toc-inline{display:block} }
+@media (max-width:560px){ .pager{grid-template-columns:1fr} .pager .next{grid-column:1} }
 </style>
 
 <div class="app">
@@ -263,6 +305,7 @@ function md(src, cls) {
     if (window.marked && window.DOMPurify) {
       box.innerHTML = DOMPurify.sanitize(marked.parse(String(src || ""), { breaks: true }));
       box.querySelectorAll("a").forEach(a => { const href = a.getAttribute("href") || ""; if (/^https:\/\//i.test(href)) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("href"); } });
+      if (window.hljs) box.querySelectorAll('pre code[class*="language-"]').forEach(el => { try { hljs.highlightElement(el); } catch (e) {} });
       return box;
     }
   } catch (e) {}
@@ -278,6 +321,46 @@ function pill(n) {
   return h("span", { class: "pill later", text: "Review in " + d + "d" });
 }
 function go(view) { S.view = view; window.scrollTo({ top: 0 }); render(); }
+function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "s"; }
+function courseNotes(secId) { return notesIn(secId).slice().sort((a, b) => ((a.order ?? 1e9) - (b.order ?? 1e9)) || String(a.createdAt || "").localeCompare(String(b.createdAt || ""))); }
+function partsOf(secId) {
+  const groups = [], map = new Map();
+  for (const n of courseNotes(secId)) {
+    const p = String(n.part || "").trim(), key = p || "\u0000";
+    if (!map.has(key)) { const g = { name: p, notes: [] }; map.set(key, g); groups.push(g); }
+    map.get(key).notes.push(n);
+  }
+  const other = map.get("\u0000");
+  if (other && groups.length > 1) { groups.splice(groups.indexOf(other), 1); other.name = "More notes"; groups.push(other); }
+  return groups;
+}
+function doneCount(list) { return list.filter(n => n.understood).length; }
+function nextToStudy(secId) { return courseNotes(secId).find(n => !n.understood); }
+function bar(done, total, color) {
+  return h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(done), style: color ? "--sc:" + color : null },
+    h("i", { style: "width:" + (total ? Math.round(100 * done / total) : 0) + "%" }));
+}
+function courseList(list) {
+  return h("div", { class: "list" }, list.map((n, i) => h("button", { class: "row" + (n.understood ? " done" : ""), type: "button", onclick: () => go({ type: "note", id: n.id }) },
+    h("div", { class: "row-title" }, h("span", { class: "row-num", text: String(i + 1).padStart(2, "0") }), n.title || "Untitled", n.understood ? h("span", { class: "check", title: "Understood", text: "✓" }) : null), pill(n),
+    h("div", { class: "row-sub" },
+      (n.tags || []).filter(t => !/^part-\d+$/.test(t)).slice(0, 5).map(t => h("span", { class: "tag", text: "#" + t })),
+      n.question ? h("span", { class: "tag", text: "· flashcard" }) : null))));
+}
+async function toggleUnderstood(n, btn) {
+  btn.disabled = true;
+  try { await db.collection("notes").doc(n.id).update({ understood: !n.understood }); if (!n.understood) logActivity(); }
+  catch (e) { btn.disabled = false; btn.textContent = "Couldn't save, try again"; }
+}
+let tocState = null;
+function updateToc() {
+  if (!tocState) return;
+  const { heads, links } = tocState;
+  if (!heads.length || !heads[0].isConnected) { tocState = null; return; }
+  let cur = 0; heads.forEach((el, i) => { if (el.getBoundingClientRect().top < 130) cur = i; });
+  links.forEach((a, i) => a.classList.toggle("on", i === cur));
+}
+window.addEventListener("scroll", () => requestAnimationFrame(updateToc), { passive: true });
 
 /* ---------- navigation ---------- */
 function renderNav() {
@@ -341,11 +424,12 @@ function viewHome() {
   }
   out.push(h("div", { class: "eyebrow", text: "Sections" }));
   out.push(h("div", { class: "grid" }, S.sections.map(s => {
-    const ns = notesIn(s.id); const d = ns.filter(isDue).length; const last = ns[0];
+    const ns = notesIn(s.id); const d = ns.filter(isDue).length; const dn = doneCount(ns); const nx = nextToStudy(s.id);
     return h("button", { class: "sec-card", type: "button", style: "--sc:" + secColor(s), onclick: () => go({ type: "section", id: s.id }) },
       h("h3", { text: s.name }),
-      h("div", { class: "sec-meta" }, h("span", { text: ns.length + (ns.length === 1 ? " note" : " notes") }), d ? h("span", { style: "color:var(--due)", text: d + " due" }) : null),
-      h("div", { class: "sec-last", text: last ? "Latest: " + last.title : "Nothing added yet" }));
+      h("div", { class: "sec-meta" }, h("span", { text: ns.length + (ns.length === 1 ? " note" : " notes") }), ns.length ? h("span", { text: dn + " understood" }) : null, d ? h("span", { style: "color:var(--due)", text: d + " due" }) : null),
+      ns.length ? bar(dn, ns.length, secColor(s)) : null,
+      h("div", { class: "sec-last", text: !ns.length ? "Nothing added yet" : nx ? "Next: " + nx.title : "All understood" }));
   })));
   const recent = S.notes.slice(0, 6);
   if (recent.length) { out.push(h("div", { class: "eyebrow", text: "Recently added" })); out.push(noteList(recent, true)); }
@@ -375,7 +459,20 @@ function viewSection(sec) {
       ns.length ? h("button", { class: "btn", type: "button", onclick: () => openBot("sec:" + sec.id, "quiz") }, "Quiz me") : null,
       h("button", { class: "btn w", type: "button", onclick: () => openSectionModal(sec) }, "Edit section")))];
   if (!ns.length) out.push(h("div", { class: "empty" }, h("h3", { text: "Nothing in " + sec.name + " yet" }), h("p", { text: "Add a concept, a formula, a code snippet or a link you studied. It will come back for revision tomorrow." }), h("button", { class: "btn primary w", type: "button", onclick: () => openNoteModal(null, sec.id) }, "+ Add first note")));
-  else out.push(noteList(ns, false));
+  else {
+    const col = secColor(sec), done = doneCount(ns), nxt = nextToStudy(sec.id);
+    out.push(h("div", { class: "course-head", style: "--sc:" + col },
+      h("div", { class: "part-head" }, h("span", { text: done + " of " + ns.length + " notes understood" }),
+        nxt ? h("button", { class: "btn small primary trunc", type: "button", onclick: () => go({ type: "note", id: nxt.id }) }, (done ? "Continue: " : "Start: ") + nxt.title) : h("span", { class: "pill new", text: "All understood" })),
+      bar(done, ns.length, col)));
+    for (const g of partsOf(sec.id)) {
+      const gd = doneCount(g.notes);
+      out.push(h("section", { class: "part" },
+        g.name ? h("div", { class: "part-head" }, h("h3", { text: g.name }), h("span", { class: "count", text: gd + "/" + g.notes.length + " understood" })) : null,
+        g.name ? bar(gd, g.notes.length, col) : null,
+        courseList(g.notes)));
+    }
+  }
   return out;
 }
 
@@ -387,8 +484,22 @@ function ladder(level, reviewed) {
 function viewNote(n) {
   const sec = secById(n.sectionId);
   const d = daysUntil(n.due);
+  const list = sec ? courseNotes(sec.id) : [n];
+  const idx = list.indexOf(n), prev = list[idx - 1], next = list[idx + 1];
+  const group = n.part ? list.filter(x => (x.part || "") === n.part) : null;
+  const body = n.body ? md(n.body) : null;
+  const heads = body ? [...body.querySelectorAll("h1,h2,h3")] : [];
+  heads.forEach((el, i) => { el.id = "h" + i + "-" + slug(el.textContent); });
+  const minL = Math.min(...heads.map(el => +el.tagName[1]), 9);
+  const mkLinks = () => heads.map(el => h("a", { class: "l" + (+el.tagName[1] - minL), href: "#" + el.id, onclick: e => { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }, text: el.textContent }));
+  const showToc = heads.length >= 3;
+  const sideLinks = showToc ? mkLinks() : [];
+  tocState = showToc ? { heads, links: sideLinks } : null;
+  const understoodBtn = h("button", { class: "btn w" + (n.understood ? " done" : ""), type: "button", onclick: e => toggleUnderstood(n, e.currentTarget) }, n.understood ? "✓ Understood" : "Mark as understood");
   const card = h("article", { class: "note" },
-    h("div", {}, sec ? h("button", { class: "chip", type: "button", style: "--sc:" + secColor(sec) + ";border:0;cursor:pointer", onclick: () => go({ type: "section", id: sec.id }) }, h("span", { class: "dot" }), sec.name) : null),
+    h("div", { class: "crumb" }, sec ? h("button", { class: "chip", type: "button", style: "--sc:" + secColor(sec) + ";border:0;cursor:pointer", onclick: () => go({ type: "section", id: sec.id }) }, h("span", { class: "dot" }), sec.name) : null,
+      group ? h("span", { text: n.part + " · " + (group.indexOf(n) + 1) + " of " + group.length }) : sec && list.length > 1 ? h("span", { text: (idx + 1) + " of " + list.length }) : null,
+      n.understood ? h("span", { class: "pill new", text: "✓ Understood" }) : null),
     h("h2", { text: n.title || "Untitled" }),
     h("div", { class: "meta-line" },
       h("span", { text: "Added " + fmtDate(n.createdAt) }),
@@ -396,14 +507,22 @@ function viewNote(n) {
       h("span", { text: (n.reviews || 0) + " reviews" }),
       h("span", { text: d === null ? "" : d <= 0 ? "Due now" : "Next review in " + d + "d" }),
       (n.tags || []).map(t => h("span", { text: "#" + t }))),
-    n.body ? md(n.body) : h("p", { class: "bot-hint", text: "No notes written for this one." }),
+    showToc ? h("details", { class: "toc-inline" }, h("summary", { text: "Contents" }), h("nav", { class: "toc", "aria-label": "Contents" }, mkLinks())) : null,
+    body || h("p", { class: "bot-hint", text: "No notes written for this one." }),
     n.question ? h("div", { class: "flash" }, h("div", { class: "eyebrow", text: "Flashcard" }), h("div", { class: "q", text: n.question }), n.answer ? md(n.answer) : null) : null,
     ladder(n.level || 0, (n.reviews || 0) > 0),
     h("div", { class: "actions" },
+      understoodBtn,
       h("button", { class: "btn w", type: "button", onclick: () => openNoteModal(n) }, "Edit"),
       h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "simple") }, "Explain simply"),
       h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "quiz") }, "Quiz me on this")));
-  return [card];
+  const pager = (prev || next) ? h("nav", { class: "pager", "aria-label": "Previous and next note" },
+    prev ? h("button", { class: "prev", type: "button", onclick: () => go({ type: "note", id: prev.id }) }, h("span", { class: "eyebrow", text: "← Previous" }), h("b", { text: prev.title })) : null,
+    next ? h("button", { class: "next", type: "button", onclick: () => go({ type: "note", id: next.id }) }, h("span", { class: "eyebrow", text: "Next →" }), h("b", { text: next.title })) : null) : null;
+  const col = h("div", { class: "note-col" }, card, pager);
+  if (!showToc) return [col];
+  setTimeout(updateToc, 0);
+  return [h("div", { class: "note-layout" }, col, h("aside", { class: "toc-side" }, h("div", { class: "eyebrow", text: "On this page" }), h("nav", { class: "toc", "aria-label": "On this page" }, sideLinks)))];
 }
 
 /* ---------- revision ---------- */
@@ -508,6 +627,10 @@ function openNoteModal(note, sectionId, prefill) {
   const title = h("input", { id: "n-title", type: "text", value: p.title || "", placeholder: "e.g. Bias–variance tradeoff", maxlength: "160" });
   const body = h("textarea", { id: "n-body", placeholder: "What did you learn? Markdown works: **bold**, - lists, `code`, ```code blocks```" }); body.value = p.body || "";
   const tags = h("input", { id: "n-tags", type: "text", value: (p.tags || []).join(", "), placeholder: "regularization, overfitting" });
+  const partList = h("datalist", { id: "n-parts" });
+  const fillParts = () => partList.replaceChildren(...partsOf(sel.value).filter(g => g.name && g.name !== "More notes").map(g => h("option", { value: g.name })));
+  fillParts(); sel.addEventListener("change", fillParts);
+  const part = h("input", { id: "n-part", type: "text", value: p.part || "", placeholder: "e.g. Part 3: Making models good", list: "n-parts", maxlength: "80" });
   const q = h("textarea", { id: "n-q", class: "short", placeholder: "e.g. Why does L2 regularization reduce overfitting?" }); q.value = p.question || "";
   const a = h("textarea", { id: "n-a", class: "short", placeholder: "Short answer you want to recall" }); a.value = p.answer || "";
   const err = h("div", { class: "err" });
@@ -517,6 +640,7 @@ function openNoteModal(note, sectionId, prefill) {
     h("div", { class: "two" },
       h("div", { class: "field" }, h("label", { for: "n-sec", text: "Section" }), sel),
       h("div", { class: "field" }, h("label", { for: "n-tags" }, "Tags ", h("span", { class: "hint", text: "comma separated" })), tags)),
+    h("div", { class: "field" }, h("label", { for: "n-part" }, "Part ", h("span", { class: "hint", text: "optional, groups notes in course order" })), part, partList),
     h("div", { class: "field" }, h("label", { for: "n-title", text: "Title" }), title),
     h("div", { class: "field" }, h("label", { for: "n-body", text: "Notes" }), body),
     h("details", { class: "extra", open: p.question ? true : null }, h("summary", { text: "Add a flashcard (optional)" }),
@@ -529,12 +653,13 @@ function openNoteModal(note, sectionId, prefill) {
     e.preventDefault();
     const t = title.value.trim(); if (!t) { err.textContent = "Add a title so you can find this later."; title.focus(); return; }
     const now = new Date().toISOString();
-    const data = { sectionId: sel.value, title: t, body: body.value, tags: tags.value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean).slice(0, 20), question: q.value.trim(), answer: a.value.trim(), updatedAt: now };
+    const data = { sectionId: sel.value, title: t, body: body.value, tags: tags.value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean).slice(0, 20), question: q.value.trim(), answer: a.value.trim(), part: part.value.trim(), updatedAt: now };
     save.disabled = true;
     try {
       if (note) { await db.collection("notes").doc(note.id).update(data); closeModal(); go({ type: "note", id: note.id }); }
       else {
-        Object.assign(data, { createdAt: now, level: 0, reviews: 0, due: addDays(1) });
+        const orders = notesIn(sel.value).map(x => x.order).filter(o => typeof o === "number");
+        Object.assign(data, { createdAt: now, level: 0, reviews: 0, due: addDays(1) }, orders.length ? { order: Math.max(...orders) + 1 } : {});
         const ref = await db.collection("notes").add(data); logActivity(); closeModal(); go({ type: "note", id: ref.id });
       }
     } catch (e2) { save.disabled = false; err.textContent = e2 && e2.code === "quota_exceeded" ? "Storage is full. Delete a few old notes first." : "Couldn't save. Try again."; }

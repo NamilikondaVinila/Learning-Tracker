@@ -51,7 +51,9 @@
         "summary"
       ],
       "title": "ML algorithm cheat sheet: which one when",
-      "updatedAt": "2026-11-29T18:50:00.000Z"
+      "updatedAt": "2026-11-29T18:50:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 210
     },
     {
       "id": "ml-cleaning-scaling-deep",
@@ -75,7 +77,9 @@
         "standardization"
       ],
       "title": "Data cleaning & feature scaling: methods in depth (worked examples)",
-      "updatedAt": "2026-11-29T12:30:00.000Z"
+      "updatedAt": "2026-11-29T12:30:00.000Z",
+      "part": "Part 1: Foundations",
+      "order": 103
     },
     {
       "id": "ml-data-basics",
@@ -98,7 +102,9 @@
         "outliers"
       ],
       "title": "Data basics: features, labels, splits, cleaning, scaling",
-      "updatedAt": "2026-11-29T11:30:00.000Z"
+      "updatedAt": "2026-11-29T11:30:00.000Z",
+      "part": "Part 1: Foundations",
+      "order": 102
     },
     {
       "id": "ml-decision-trees",
@@ -120,7 +126,9 @@
         "interpretable"
       ],
       "title": "Decision trees",
-      "updatedAt": "2026-11-29T18:15:00.000Z"
+      "updatedAt": "2026-11-29T18:15:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 205
     },
     {
       "id": "ml-gradient-boosting",
@@ -142,7 +150,9 @@
         "early-stopping"
       ],
       "title": "Gradient boosting: XGBoost, LightGBM, CatBoost",
-      "updatedAt": "2026-11-29T18:25:00.000Z"
+      "updatedAt": "2026-11-29T18:25:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 207
     },
     {
       "id": "ml-gradient-descent",
@@ -164,7 +174,9 @@
         "adam"
       ],
       "title": "Loss functions & gradient descent: how models learn",
-      "updatedAt": "2026-11-29T18:00:00.000Z"
+      "updatedAt": "2026-11-29T18:00:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 202
     },
     {
       "id": "ml-history",
@@ -182,7 +194,9 @@
         "timeline"
       ],
       "title": "How Machine Learning came about (history)",
-      "updatedAt": "2026-11-29T10:30:00.000Z"
+      "updatedAt": "2026-11-29T10:30:00.000Z",
+      "part": "Part 1: Foundations",
+      "order": 101
     },
     {
       "id": "ml-kmeans",
@@ -204,7 +218,9 @@
         "segmentation"
       ],
       "title": "k-means clustering",
-      "updatedAt": "2026-11-29T18:40:00.000Z"
+      "updatedAt": "2026-11-29T18:40:00.000Z",
+      "part": "Part 4: Unsupervised learning",
+      "order": 400
     },
     {
       "id": "ml-knn",
@@ -225,7 +241,9 @@
         "scaling"
       ],
       "title": "k-Nearest Neighbors (kNN)",
-      "updatedAt": "2026-11-29T18:10:00.000Z"
+      "updatedAt": "2026-11-29T18:10:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 204
     },
     {
       "id": "ml-linear-regression",
@@ -247,7 +265,9 @@
         "metrics"
       ],
       "title": "Linear regression: your first ML algorithm",
-      "updatedAt": "2026-11-29T16:00:00.000Z"
+      "updatedAt": "2026-11-29T16:00:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 200
     },
     {
       "id": "ml-linear-regression-deep",
@@ -271,7 +291,9 @@
         "interview"
       ],
       "title": "Linear regression deep dive: math, variants, diagnostics, interview Qs",
-      "updatedAt": "2026-11-29T17:00:00.000Z"
+      "updatedAt": "2026-11-29T17:00:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 201
     },
     {
       "id": "ml-logistic-regression",
@@ -292,7 +314,9 @@
         "softmax"
       ],
       "title": "Logistic regression: yes/no classification",
-      "updatedAt": "2026-11-29T18:05:00.000Z"
+      "updatedAt": "2026-11-29T18:05:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 203
     },
     {
       "id": "ml-naive-bayes",
@@ -313,7 +337,9 @@
         "laplace-smoothing"
       ],
       "title": "Naive Bayes",
-      "updatedAt": "2026-11-29T18:35:00.000Z"
+      "updatedAt": "2026-11-29T18:35:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 209
     },
     {
       "id": "ml-numpy-pandas-eda",
@@ -335,7 +361,9 @@
         "feature-engineering"
       ],
       "title": "NumPy & Pandas: next level + EDA (Seaborn)",
-      "updatedAt": "2026-11-29T15:00:00.000Z"
+      "updatedAt": "2026-11-29T15:00:00.000Z",
+      "part": "Part 1: Foundations",
+      "order": 105
     },
     {
       "id": "ml-overfitting-bias-variance",
@@ -357,7 +385,9 @@
         "validation-curve"
       ],
       "title": "Overfitting vs underfitting & the bias–variance tradeoff",
-      "updatedAt": "2026-11-29T19:00:00.000Z"
+      "updatedAt": "2026-11-29T19:00:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 300
     },
     {
       "id": "ml-pca",
@@ -378,7 +408,9 @@
         "visualization"
       ],
       "title": "PCA: Principal Component Analysis",
-      "updatedAt": "2026-11-29T18:45:00.000Z"
+      "updatedAt": "2026-11-29T18:45:00.000Z",
+      "part": "Part 4: Unsupervised learning",
+      "order": 401
     },
     {
       "id": "ml-python-tools",
@@ -399,7 +431,9 @@
         "first-model"
       ],
       "title": "Python tools for ML: NumPy, Pandas, Matplotlib, scikit-learn",
-      "updatedAt": "2026-11-29T14:00:00.000Z"
+      "updatedAt": "2026-11-29T14:00:00.000Z",
+      "part": "Part 1: Foundations",
+      "order": 104
     },
     {
       "id": "ml-random-forest",
@@ -420,7 +454,9 @@
         "feature-importance"
       ],
       "title": "Random forest",
-      "updatedAt": "2026-11-29T18:20:00.000Z"
+      "updatedAt": "2026-11-29T18:20:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 206
     },
     {
       "id": "ml-roadmap",
@@ -437,7 +473,9 @@
         "plan"
       ],
       "title": "ML learning roadmap (our plan)",
-      "updatedAt": "2026-11-29T22:30:00.000Z"
+      "updatedAt": "2026-11-29T22:30:00.000Z",
+      "part": "Start here",
+      "order": 0
     },
     {
       "id": "ml-svm",
@@ -459,7 +497,9 @@
         "classification"
       ],
       "title": "Support Vector Machines (SVM)",
-      "updatedAt": "2026-11-29T18:30:00.000Z"
+      "updatedAt": "2026-11-29T18:30:00.000Z",
+      "part": "Part 2: Supervised learning",
+      "order": 208
     },
     {
       "id": "ml-what-is-ml",
@@ -478,7 +518,9 @@
         "reinforcement"
       ],
       "title": "What is Machine Learning?",
-      "updatedAt": "2026-11-29T10:05:00.000Z"
+      "updatedAt": "2026-11-29T10:05:00.000Z",
+      "part": "Part 1: Foundations",
+      "order": 100
     },
     {
       "id": "ml-cross-validation-tuning",
@@ -499,7 +541,9 @@
         "part-3"
       ],
       "title": "Cross-validation & hyperparameter tuning",
-      "updatedAt": "2026-11-29T20:00:00.000Z"
+      "updatedAt": "2026-11-29T20:00:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 301
     },
     {
       "id": "ml-metrics",
@@ -521,7 +565,9 @@
         "part-3"
       ],
       "title": "Evaluation metrics: classification & regression",
-      "updatedAt": "2026-11-29T20:30:00.000Z"
+      "updatedAt": "2026-11-29T20:30:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 302
     },
     {
       "id": "ml-regularization",
@@ -543,7 +589,9 @@
         "part-3"
       ],
       "title": "Regularization: L1, L2, Elastic Net & friends",
-      "updatedAt": "2026-11-29T20:40:00.000Z"
+      "updatedAt": "2026-11-29T20:40:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 303
     },
     {
       "id": "ml-feature-engineering",
@@ -564,7 +612,9 @@
         "part-3"
       ],
       "title": "Feature engineering & feature selection",
-      "updatedAt": "2026-11-29T20:50:00.000Z"
+      "updatedAt": "2026-11-29T20:50:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 304
     },
     {
       "id": "ml-imbalanced-data",
@@ -586,7 +636,9 @@
         "part-3"
       ],
       "title": "Imbalanced data: class weights, SMOTE, thresholds",
-      "updatedAt": "2026-11-29T21:00:00.000Z"
+      "updatedAt": "2026-11-29T21:00:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 305
     },
     {
       "id": "ml-ensembles",
@@ -608,7 +660,9 @@
         "part-3"
       ],
       "title": "Ensembles: bagging, boosting, voting & stacking",
-      "updatedAt": "2026-11-29T21:10:00.000Z"
+      "updatedAt": "2026-11-29T21:10:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 306
     },
     {
       "id": "ml-interpretability",
@@ -630,7 +684,9 @@
         "part-3"
       ],
       "title": "Model interpretability: feature importance, SHAP, LIME",
-      "updatedAt": "2026-11-29T21:20:00.000Z"
+      "updatedAt": "2026-11-29T21:20:00.000Z",
+      "part": "Part 3: Making models good",
+      "order": 307
     },
     {
       "id": "ml-clustering-advanced",
@@ -652,7 +708,9 @@
         "part-4"
       ],
       "title": "More clustering: DBSCAN, hierarchical, Gaussian mixtures",
-      "updatedAt": "2026-11-29T22:00:00.000Z"
+      "updatedAt": "2026-11-29T22:00:00.000Z",
+      "part": "Part 4: Unsupervised learning",
+      "order": 402
     },
     {
       "id": "ml-tsne-umap",
@@ -673,7 +731,9 @@
         "part-4"
       ],
       "title": "t-SNE & UMAP: visualising high-dimensional data",
-      "updatedAt": "2026-11-29T22:10:00.000Z"
+      "updatedAt": "2026-11-29T22:10:00.000Z",
+      "part": "Part 4: Unsupervised learning",
+      "order": 403
     },
     {
       "id": "ml-anomaly-detection",
@@ -695,7 +755,9 @@
         "part-4"
       ],
       "title": "Anomaly detection: Isolation Forest, LOF, One-Class SVM",
-      "updatedAt": "2026-11-29T22:20:00.000Z"
+      "updatedAt": "2026-11-29T22:20:00.000Z",
+      "part": "Part 4: Unsupervised learning",
+      "order": 404
     },
     {
       "id": "ml-association-rules",
@@ -717,7 +779,9 @@
         "part-4"
       ],
       "title": "Association rules: Apriori, FP-Growth (market basket analysis)",
-      "updatedAt": "2026-11-29T22:30:00.000Z"
+      "updatedAt": "2026-11-29T22:30:00.000Z",
+      "part": "Part 4: Unsupervised learning",
+      "order": 405
     }
   ]
 }

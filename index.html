@@ -756,6 +756,28 @@ function makeLocalDb() {
       if (data.activity && data.activity.days) store.meta.activity = { days: Object.assign({}, (store.meta.activity || {}).days, data.activity.days) };
       save();
       return { sections: s, notes: n };
+    },
+    /* Merge the published notes.json: adds new sections/notes, refreshes note
+       content when the published copy is newer, keeps this browser's review progress. */
+    _merge(data) {
+      if (!data || !Array.isArray(data.sections) || !Array.isArray(data.notes)) return;
+      let changed = false;
+      for (const sec of data.sections) {
+        if (!sec || !sec.id || !sec.name) continue;
+        const { id, ...rest } = sec;
+        if (!store.sections[id] || store.sections[id].name !== rest.name) { store.sections[id] = Object.assign({}, store.sections[id], rest); changed = true; }
+      }
+      for (const note of data.notes) {
+        if (!note || !note.id || !note.title) continue;
+        const { id, ...rest } = note;
+        const mine = store.notes[id];
+        if (!mine) { store.notes[id] = rest; changed = true; continue; }
+        if (String(rest.updatedAt || "") > String(mine.updatedAt || "")) {
+          store.notes[id] = Object.assign({}, rest, { level: mine.level, due: mine.due, reviews: mine.reviews, lastReviewed: mine.lastReviewed });
+          changed = true;
+        }
+      }
+      if (changed) save();
     }
   };
 }
@@ -765,6 +787,10 @@ render();
 (async () => {
   db = makeLocalDb(); sample = null; downloads = null;
   document.body.classList.add("nobot");
+  try {
+    const res = await fetch("notes.json", { cache: "no-store" });
+    if (res.ok) db._merge(await res.json());
+  } catch (e) {}
   const timer = setTimeout(() => { S.timedOut = true; render(); }, 10000);
   const done = () => { if (S.loaded.s && S.loaded.n) clearTimeout(timer); };
   db.collection("sections").onSnapshot(snap => {

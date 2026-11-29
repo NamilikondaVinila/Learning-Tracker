@@ -386,12 +386,6 @@ function ladder(level, reviewed) {
 
 function viewNote(n) {
   const sec = secById(n.sectionId);
-  const del = h("button", { class: "btn danger w", type: "button" }, "Delete");
-  let armed = false;
-  del.addEventListener("click", async () => {
-    if (!armed) { armed = true; del.classList.add("armed"); del.textContent = "Click again to delete"; setTimeout(() => { armed = false; del.classList.remove("armed"); del.textContent = "Delete"; }, 4000); return; }
-    try { await db.collection("notes").doc(n.id).delete(); go(sec ? { type: "section", id: sec.id } : { type: "home" }); } catch (e) { del.textContent = "Couldn't delete"; }
-  });
   const d = daysUntil(n.due);
   const card = h("article", { class: "note" },
     h("div", {}, sec ? h("button", { class: "chip", type: "button", style: "--sc:" + secColor(sec) + ";border:0;cursor:pointer", onclick: () => go({ type: "section", id: sec.id }) }, h("span", { class: "dot" }), sec.name) : null),
@@ -408,8 +402,7 @@ function viewNote(n) {
     h("div", { class: "actions" },
       h("button", { class: "btn w", type: "button", onclick: () => openNoteModal(n) }, "Edit"),
       h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "simple") }, "Explain simply"),
-      h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "quiz") }, "Quiz me on this"),
-      del));
+      h("button", { class: "btn", type: "button", onclick: () => openBot("note:" + n.id, "quiz") }, "Quiz me on this")));
   return [card];
 }
 
@@ -490,15 +483,6 @@ function openSectionModal(sec) {
   const err = h("div", { class: "err" });
   const save = h("button", { class: "btn primary", type: "submit" }, sec ? "Save" : "Create section");
   const foot = h("div", { class: "modal-foot" });
-  if (sec) {
-    const count = notesIn(sec.id).length; let armed = false;
-    const del = h("button", { class: "btn danger", type: "button", style: "margin-right:auto" }, "Delete section");
-    del.addEventListener("click", async () => {
-      if (!armed) { armed = true; del.classList.add("armed"); del.textContent = count ? "Delete with " + count + " notes?" : "Click again to delete"; return; }
-      try { for (const n of notesIn(sec.id)) await db.collection("notes").doc(n.id).delete(); await db.collection("sections").doc(sec.id).delete(); closeModal(); go({ type: "home" }); } catch (e) { err.textContent = "Couldn't delete the section."; }
-    });
-    foot.append(del);
-  }
   foot.append(h("button", { class: "btn", type: "button", onclick: closeModal }, "Cancel"), save);
   const form = h("form", { style: "display:flex;flex-direction:column;gap:14px" },
     h("h3", { text: sec ? "Edit section" : "New section" }),
